@@ -1,0 +1,29 @@
+name: Feature or widget idea
+description: Suggest a feature, a widget or a wallpaper.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of idea?
+      options: [New widget, Search, Wallpapers, Settings, Design, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Describe it
+      description: What should it do, and why would it help you?
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Does it need a network service?
+      description: If so, which one, what would be sent, and are its terms OK for a free open-source project? Leonet Search makes no requests unless a feature the user turns on needs them.
+  - type: checkboxes
+    id: media
+    attributes:
+      label: Media
+      options:
+        - label: If this adds images, video, fonts or icons, they are CC0/public domain or another licence that allows redistribution, and I've linked the source.
