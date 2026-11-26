@@ -1,0 +1,63 @@
+/* Design tokens. data-tone on <html> switches between text-on-light and
+   text-on-dark wallpapers. Glass stays white-tinted in both. No blue anywhere. */
+
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+  --blur: 9px;               /* very light — the photo should read through */
+  --blur-strong: 26px;       /* panels with lots of text */
+  --radius: 24px;
+  --radius-sm: 12px;
+  --u: 158px;                /* widget unit (small widget is u × u) */
+  --gap: 22px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  --warm: #d4553a;           /* the one small accent: calendar weekday, second hand */
+}
+
+:root,
+:root[data-tone="light"] {
+  --text: #1c1c1e;
+  --text-2: rgba(28, 28, 30, .64);
+  --text-3: rgba(28, 28, 30, .44);
+  --glass-bg: rgba(255, 255, 255, .34);
+  --glass-bg-hover: rgba(255, 255, 255, .5);
+  --glass-bg-strong: rgba(248, 248, 250, .74);
+  --glass-border: rgba(255, 255, 255, .7);
+  --glass-outline: rgba(60, 60, 67, .16);
+  --glass-shadow: rgba(0, 0, 0, .16);
+  --glass-highlight: rgba(255, 255, 255, .55);
+  --field-bg: rgba(255, 255, 255, .6);
+  --field-border: rgba(60, 60, 67, .16);
+  --tile-bg: rgba(255, 255, 255, .78);
+  --accent: #1c1c1e;
+  --on-accent: #ffffff;
+  --scrim: rgba(255, 255, 255, 0);
+  --brand-shadow: 0 1px 24px rgba(255, 255, 255, .45);
+  --foot-shadow: 0 0 10px rgba(255, 255, 255, .7);
+  --backdrop: rgba(20, 20, 24, .10);
+}
+
+:root[data-tone="dark"] {
+  --text: #f5f5f7;
+  --text-2: rgba(245, 245, 247, .72);
+  --text-3: rgba(245, 245, 247, .5);
+  --glass-bg: rgba(255, 255, 255, .14);
+  --glass-bg-hover: rgba(255, 255, 255, .22);
+  --glass-bg-strong: rgba(40, 40, 44, .7);
+  --glass-border: rgba(255, 255, 255, .28);
+  --glass-outline: rgba(0, 0, 0, .3);
+  --glass-shadow: rgba(0, 0, 0, .35);
+  --glass-highlight: rgba(255, 255, 255, .16);
+  --field-bg: rgba(255, 255, 255, .1);
+  --field-border: rgba(255, 255, 255, .18);
+  --tile-bg: rgba(255, 255, 255, .86);
+  --accent: #f5f5f7;
+  --on-accent: #1c1c1e;
+  --scrim: rgba(0, 0, 0, .12);
+  --brand-shadow: 0 2px 24px rgba(0, 0, 0, .35);
+  --foot-shadow: 0 0 10px rgba(0, 0, 0, .6);
+  --backdrop: rgba(0, 0, 0, .28);
+}

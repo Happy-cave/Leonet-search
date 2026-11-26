@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-tone="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Leonet Search — a calm, open-source start page with glass widgets and real-photo wallpapers. Independent project.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Leonet Search</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/wallpapers/lake-clouds.jpg">
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/glass.css">
+  <link rel="stylesheet" href="src/styles/search.css">
+  <link rel="stylesheet" href="src/styles/widgets.css">
+  <link rel="stylesheet" href="src/styles/overlay.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <div id="wallpaper" class="wallpaper" aria-hidden="true"></div>
+
+  <main class="home">
+    <h1 id="brand" class="brand">Leonet Search</h1>
+    <div id="search"></div>
+    <div id="links"></div>
+  </main>
+
+  <div id="widgets" class="widgets-layer" aria-label="Widgets"></div>
+
+  <footer class="foot">
+    <span id="wp-credit" class="foot-credit"></span>
+    <span class="foot-legal"><span id="made-by">Made by Imbellish</span><span class="dot" aria-hidden="true">·</span><span id="disclaimer"></span></span>
+  </footer>
+
+  <div id="corner" class="corner"></div>
+
+  <noscript><p class="noscript">Leonet Search needs JavaScript for search and widgets.</p></noscript>
+</body>
+</html>
