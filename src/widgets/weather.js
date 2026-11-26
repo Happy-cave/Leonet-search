@@ -91,7 +91,7 @@ export default {
     const { options: o, data, size } = ctx;
     let alive = true;
     const credit = h('a.w-credit', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener' },
-      size === 's' ? 'Open-Meteo' : 'Weather data by Open-Meteo.com');
+      size === 's' ? 'Open-Meteo.com' : 'Weather data by Open-Meteo.com');
 
     const show = (w, place) => {
       const c = w.current, d = w.daily;
