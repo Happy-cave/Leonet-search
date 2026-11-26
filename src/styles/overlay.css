@@ -52,7 +52,7 @@
 .wp-thumb-credit { font-size: 11px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wp-swatch { display: block; }
 .swatch-clouds { background: linear-gradient(#7fa6c6, #a9c3d8 55%, #dbe4ec); }
-.swatch-rain { background: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .4)), url("../../assets/wallpapers/thumbs/fog-forest.webp") center / cover; }
+.swatch-rain { background: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .4)), url("../../assets/wallpapers/thumbs/snowy-ridge.webp") center / cover; }
 .swatch-stars {
   background:
     radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent),

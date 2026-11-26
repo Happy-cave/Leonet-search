@@ -1,6 +1,8 @@
 """Download and compress the bundled wallpapers.
 
 Every photo here is CC0 (public domain dedication) on Wikimedia Commons.
+All but one are the uploader's own work ({{self|cc-zero}}); lake-clouds is an
+Unsplash photo archived on Commons while Unsplash still used CC0 (2016).
 Re-run this only if you want to rebuild assets/wallpapers/ from source:
 
     python tools/fetch_wallpapers.py
@@ -27,18 +29,19 @@ UA = "LeonetSearchBuild/1.0 (open-source start page; github.com/Happy-cave/Leone
 # slug -> Commons file title
 PHOTOS = {
     "lake-clouds": "Clouds mirrored in a mountain lake (Unsplash).jpg",
-    "snow-reflection": "Snow covered mountains with reflection (Unsplash).jpg",
-    "fog-forest": "Evergreen forest wreathed in fog (Unsplash).jpg",
-    "desert-dunes": "Desert Dunes (Unsplash).jpg",
-    "ocean-waves": "Ocean and waves (Unsplash).jpg",
+    "kawaguchi-lake": "Kawaguchiko rowing center jetties on Lake Kawaguchi, with Mount Setto in the background, Fujikawaguchiko, 2016.jpg",
+    "alpine-peaks": "Wetterspitzen (Stubaier Alpen).jpg",
+    "griheza-beach": "Beach Griheza, Giannitsi, Euboea, Greece.jpg",
+    "gobi-dunes": "Khongoryn Els 03.jpg",
+    "snow-valley": "Vernette valley and Col du Glandon, Saint-Colomban-des-Villards, 2023.jpg",
+    "snowy-ridge": "Main Range Track, Kosciuszko National Park 35.jpg",
     "baltic-sunset": "Sunset over Trommekilen from Norrkila 6.jpg",
-    "smoky-stars": "Stars Great Smoky Mountains (Unsplash).jpg",
-    "mountain-stars": "A mountain under the stars (Unsplash).jpg",
-    "garda-night": "Lake Garda at Night (Unsplash).jpg",
+    "moonlit-lake": "Lac Delage at night, Quebec, Canada.jpg",
+    "fjord-stars": "Stars and Milky Way over Åbyfjorden 1.jpg",
 }
 
 
-def fetch(url: str, tries: int = 6) -> bytes:
+def fetch(url: str, tries: int = 8) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     for attempt in range(tries):
         try:
