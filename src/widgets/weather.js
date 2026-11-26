@@ -51,7 +51,7 @@ function getPosition() {
 async function geocode(name) {
   const u = new URL(config.weather.geocodingApi);
   u.search = new URLSearchParams({ name, count: '1', format: 'json' });
-  const r = await fetch(u);
+  const r = await fetch(u, { referrerPolicy: 'no-referrer', credentials: 'omit' });
   if (!r.ok) throw new Error('City lookup failed');
   const j = await r.json();
   const hit = j.results?.[0];
@@ -67,7 +67,7 @@ async function forecast({ lat, lon }, units) {
     daily: 'weather_code,temperature_2m_max,temperature_2m_min',
     ...(units === 'f' ? { temperature_unit: 'fahrenheit', wind_speed_unit: 'mph' } : {}),
   });
-  const r = await fetch(u);
+  const r = await fetch(u, { referrerPolicy: 'no-referrer', credentials: 'omit' });
   if (!r.ok) throw new Error('Weather service unavailable');
   return r.json();
 }
