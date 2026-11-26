@@ -57,6 +57,8 @@ python3 -m http.server 8000
 
 Any static server works (`npx serve`, nginx, GitHub Pages, Netlify…).
 
+**Windows:** double-click `Start Leonet Search.bat`. It serves the page on <http://localhost:8780> and opens it. `Stop Leonet Search.bat` shuts the server down cleanly.
+
 ### Use it as your new-tab page
 Leonet Search is a web page, not an extension. Deploy it (or run it locally), then set its URL as your browser's home page / start page. To use it as the *new-tab* page, use a small "custom new tab URL" extension of your choice.
 
