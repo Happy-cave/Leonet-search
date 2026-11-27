@@ -30,49 +30,40 @@ jobs:
 
   # Deploying needs GitHub Pages switched on once:
   # Settings → Pages → Build and deployment → Source: GitHub Actions.
-  # Until then (and on forks that haven't done it) this job explains what to
-  # do and skips the deploy instead of failing the whole run.
-  pages-check:
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    outputs:
-      enabled: ${{ steps.check.outputs.enabled }}
-    steps:
-      - id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          code=$(curl -s -o pages.json -w '%{http_code}' \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/pages")
-          if [ "$code" = "200" ] && grep -q '"build_type": *"workflow"' pages.json; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=GitHub Pages is not set up::Deploy skipped. Turn it on once in Settings → Pages → Build and deployment → Source: GitHub Actions, then re-run this workflow."
-            {
-              echo "### Deploy skipped: GitHub Pages is not set up"
-              echo ""
-              echo "Open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**, then re-run this workflow."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-
+  # Until then (and on forks that haven't done it) configure-pages fails; we
+  # turn that into a warning with instructions and skip the upload instead of
+  # failing the whole run.
   deploy:
-    needs: [test, pages-check]
-    if: needs.pages-check.outputs.enabled == 'true'
+    needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - id: pages
+        uses: actions/configure-pages@v6
+        continue-on-error: true
+      - name: Explain skipped deploy
+        if: steps.pages.outcome != 'success'
+        run: |
+          echo "::warning title=GitHub Pages is not set up::Deploy skipped. Turn it on once in Settings → Pages → Build and deployment → Source: GitHub Actions, then re-run this workflow."
+          {
+            echo "### Deploy skipped: GitHub Pages is not set up"
+            echo ""
+            echo "Open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**, then re-run this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v7
+        if: steps.pages.outcome == 'success'
       - name: Collect site files
+        if: steps.pages.outcome == 'success'
         run: |
           mkdir _site
           cp -r index.html src assets .nojekyll LICENSE NOTICE CREDITS.md _site/
-      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outcome == 'success'
         with:
           path: _site
       - id: deployment
+        if: steps.pages.outcome == 'success'
         uses: actions/deploy-pages@v5
