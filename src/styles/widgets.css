@@ -161,3 +161,54 @@ body.layout-edit .home, body.layout-edit .foot { opacity: .35; }
   .widget.size-m, .widget.size-l { grid-column: span 2; width: auto; }
   .widget.size-l { height: auto; min-height: var(--u); aspect-ratio: 1; }
 }
+
+/* ---------- world clock ---------- */
+.worldclock { display: flex; flex-direction: column; justify-content: space-around; gap: 6px; }
+.worldclock.size-m { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; align-content: center; }
+.wc-row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "city time" "sub time"; align-items: center; column-gap: 8px; min-width: 0; }
+.wc-row .wc-city { grid-area: city; }
+.wc-row .wc-time { grid-area: time; }
+.wc-row .wc-sub { grid-area: sub; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc-city { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-time { font-family: var(--font-display); font-size: 24px; font-weight: 300; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.worldclock.size-s .wc-time { font-size: 22px; }
+.wc-bad .w-sub { color: var(--warm); }
+
+/* ---------- countdown ---------- */
+.countdown { display: flex; flex-direction: column; }
+.cd-title { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-num { font-family: var(--font-display); font-size: 52px; font-weight: 300; letter-spacing: -.04em; line-height: 1; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+.cd-today { font-size: 40px; }
+.cd-date { margin-top: auto; }
+.countdown.size-m { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; column-gap: 20px; }
+.countdown.size-m .cd-title { grid-column: 1 / -1; }
+.countdown.size-m .cd-num { grid-row: 2 / span 2; font-size: 72px; align-self: center; margin: 0; }
+.countdown.size-m .w-sub { align-self: end; }
+.countdown.size-m .cd-date { align-self: start; margin-top: 2px; }
+
+/* ---------- focus timer ---------- */
+.timer { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; }
+.timer.size-m { flex-direction: row; justify-content: center; gap: 26px; }
+.tm-face { position: relative; width: 92px; height: 92px; flex: none; }
+.timer.size-m .tm-face { width: 122px; height: 122px; }
+.tm-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--text) calc(var(--p, 0) * 360deg), var(--field-border) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+.timer.is-rest .tm-ring { background: conic-gradient(var(--warm) calc(var(--p, 0) * 360deg), var(--field-border) 0); }
+.tm-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 1px; }
+.tm-time { font-family: var(--font-display); font-size: 22px; font-weight: 400; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.timer.size-m .tm-time { font-size: 28px; }
+.tm-phase { font-size: 10.5px; }
+.tm-controls { display: flex; gap: 6px; }
+.timer.size-m .tm-controls { flex-direction: column; }
+.tm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 28px; padding: 0 12px; border-radius: 14px;
+  border: 1px solid var(--field-border); background: var(--field-bg);
+  font-size: 12.5px; font-weight: 600;
+}
+.tm-btn:hover { background: var(--glass-bg-hover); }
+.tm-secondary { padding: 0 8px; font-weight: 500; color: var(--text-2); }
