@@ -3,6 +3,7 @@ import { h } from '../core/dom.js';
 import { store } from '../core/store.js';
 import { prefs, linkTarget } from '../core/settings.js';
 import { siteIcon } from './favicon.js';
+import { preconnect } from '../core/preconnect.js';
 
 /** Counts clicks per URL so the "Most visited" widget has something to rank. */
 export function recordVisit(url) {
@@ -15,6 +16,8 @@ export function linkEl(link, cls = 'ql') {
   return h('a.' + cls, {
     href: link.url, target: linkTarget(), rel: 'noopener noreferrer', title: link.name,
     onclick: () => recordVisit(link.url),
+    onpointerenter: () => preconnect(link.url),
+    onfocus: () => preconnect(link.url),
   }, siteIcon(link, 30), h('span.ql-name', link.name));
 }
 
