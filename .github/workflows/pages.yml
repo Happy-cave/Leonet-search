@@ -12,36 +12,67 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - name: Unit tests
         run: node --test
+      - name: Startup preload list is up to date
+        run: node tools/preload.mjs --check
+
+  # Deploying needs GitHub Pages switched on once:
+  # Settings → Pages → Build and deployment → Source: GitHub Actions.
+  # Until then (and on forks that haven't done it) this job explains what to
+  # do and skips the deploy instead of failing the whole run.
+  pages-check:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(curl -s -o pages.json -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages")
+          if [ "$code" = "200" ] && grep -q '"build_type": *"workflow"' pages.json; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=GitHub Pages is not set up::Deploy skipped. Turn it on once in Settings → Pages → Build and deployment → Source: GitHub Actions, then re-run this workflow."
+            {
+              echo "### Deploy skipped: GitHub Pages is not set up"
+              echo ""
+              echo "Open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**, then re-run this workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   deploy:
-    needs: test
-    if: github.event_name != 'pull_request'
+    needs: [test, pages-check]
+    if: needs.pages-check.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Collect site files
         run: |
           mkdir _site
           cp -r index.html src assets .nojekyll LICENSE NOTICE CREDITS.md _site/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
