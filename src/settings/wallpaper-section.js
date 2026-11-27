@@ -2,7 +2,8 @@ import { config } from '../config.js';
 import { h, icon } from '../core/dom.js';
 import { store } from '../core/store.js';
 import { files } from '../core/idb.js';
-import { segmented, field } from '../ui/fields.js';
+import { segmented, field, range } from '../ui/fields.js';
+import { prefs } from '../core/settings.js';
 import { photos, videos, animated } from '../wallpapers/presets.js';
 import { getWallpaper, setWallpaper } from '../wallpapers/wallpaper.js';
 
@@ -76,6 +77,9 @@ export function wallpaperSection() {
     h('div.btn-row', h('button.btn', { type: 'button', onclick: () => fileInput.click() }, icon('upload', 15), 'Upload photo or video'), fileInput),
     field('Or paste a link', h('div.input-row', urlInput, h('button.btn', { type: 'button', onclick: applyUrl }, icon('link', 15), 'Use link'))),
     status,
-    rotationWrap);
+    rotationWrap,
+    field('Dim wallpaper', range({ min: 0, max: 60, step: 5, value: prefs.get('wallpaperDim'), label: 'Dim wallpaper',
+      format: (v) => (v ? v + '%' : 'Off'), onInput: (v) => prefs.set('wallpaperDim', v) }),
+      'Darkens the photo so text and glass stand out. Over 30% switches to light text.'));
   return { el, cleanup: () => {} };
 }

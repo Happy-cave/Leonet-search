@@ -2,7 +2,10 @@
 import { config } from '../config.js';
 import { store } from './store.js';
 
-const PREF_KEYS = ['brand', 'theme', 'engine', 'openLinksInNewTab', 'iconService', 'links'];
+const PREF_KEYS = [
+  'brand', 'theme', 'engine', 'openLinksInNewTab', 'iconService', 'links',
+  'warmConnections', 'customEngines', 'customBangs', 'frost', 'wallpaperDim',
+];
 
 export const prefs = {
   get(key) {
@@ -20,5 +23,8 @@ export const prefs = {
   },
 };
 
-export const engine = () => config.engines[prefs.get('engine')] || Object.values(config.engines)[0];
+/** Built-in engines plus the visitor's own (Settings → Search). */
+export const allEngines = () => ({ ...config.engines, ...prefs.get('customEngines') });
+export const allBangs = () => ({ ...config.bangs, ...prefs.get('customBangs') });
+export const engine = () => allEngines()[prefs.get('engine')] || Object.values(config.engines)[0];
 export const linkTarget = () => (prefs.get('openLinksInNewTab') ? '_blank' : '_self');

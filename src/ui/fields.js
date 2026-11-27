@@ -27,6 +27,14 @@ export function field(label, control, hint) {
     hint ? h('p.field-hint', hint) : null);
 }
 
+/** Slider with a live value label. format(v) -> text. */
+export function range({ min, max, step = 1, value, onInput, label, format = String }) {
+  const out = h('output.range-value', format(value));
+  const input = h('input.range', { type: 'range', min, max, step, value, 'aria-label': label });
+  input.addEventListener('input', () => { out.textContent = format(Number(input.value)); onInput(Number(input.value)); });
+  return h('div.range-row', input, out);
+}
+
 /** Widget option -> control. */
 export function optionControl(opt, value, onChange) {
   if (opt.type === 'toggle') return h('div.field.field-inline', h('span.field-label', opt.label), toggle(!!value, onChange, opt.label));
@@ -35,7 +43,12 @@ export function optionControl(opt, value, onChange) {
     return field(opt.label, h('select.input', { onchange: (e) => onChange(e.target.value) },
       opt.choices.map(([v, t]) => h('option', { value: v, selected: String(v) === String(value) }, t))));
   }
-  const input = h('input.input', { type: 'text', value: value ?? '', placeholder: opt.placeholder || '' });
+  if (opt.type === 'number') {
+    const input = h('input.input', { type: 'number', min: opt.min, max: opt.max, step: opt.step || 1, value: value ?? '' });
+    input.addEventListener('change', () => { const n = Number(input.value); if (Number.isFinite(n)) onChange(Math.min(opt.max ?? n, Math.max(opt.min ?? n, n))); });
+    return field(opt.label, input, opt.hint);
+  }
+  const input = h('input.input', { type: opt.type === 'date' ? 'date' : 'text', value: value ?? '', placeholder: opt.placeholder || '' });
   input.addEventListener('change', () => onChange(input.value.trim()));
-  return field(opt.label, input);
+  return field(opt.label, input, opt.hint);
 }

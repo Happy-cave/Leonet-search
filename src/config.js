@@ -61,4 +61,12 @@ export const config = {
   },
 
   historyLimit: 60,
+
+  // Pre-open the connection to your search engine when you focus the box, and
+  // to a quick link when you point at it. Makes pages start loading sooner.
+  warmConnections: true,
+  customEngines: {},   // { id: { name, url } } — added in Settings → Search
+  customBangs: {},     // { key: { name, url } }
+  frost: 50,           // glass strength 0–100
+  wallpaperDim: 0,     // darken the wallpaper 0–60 (%)
 };
