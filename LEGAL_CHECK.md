@@ -1,6 +1,6 @@
 # Legal check
 
-**Date:** 26 November 2026 · **Scope:** everything in this repository as of this commit.
+**Date:** 26 November 2026, updated 27 November 2026 · **Scope:** everything in this repository as of this commit.
 
 > **I am not a lawyer, and this is not legal advice.** This is a careful checklist written
 > while building the project. It records what was checked, the source each conclusion rests
@@ -55,6 +55,7 @@ before any push, so they are not in any commit.
 |---|---|---|
 | Fonts | **PASS** | None bundled. CSS asks for system fonts (`-apple-system`, `Segoe UI`, `Roboto`…) already installed on the visitor's device. Nothing is downloaded or redistributed. |
 | UI icons (`src/core/dom.js`), weather glyphs (`src/widgets/weather.js`), `assets/icon.svg` | **PASS** | Drawn for this project as simple SVG paths. Not copied from an icon set. MIT. |
+| Focus-timer chime | **PASS** | Generated live with the Web Audio API (two sine tones, `src/widgets/timer.js`). No audio file is bundled. |
 | Site favicons next to quick links | **PASS** (see §3) | Not in the repo. Loaded at runtime by the visitor's browser. |
 | Copied or adapted code | **PASS** | None. All code was written for this project. No runtime or build dependencies (no `package.json`). |
 | Dev-only tools | **PASS** | `tools/*.py` use Pillow (MIT-CMU/HPND) and Playwright (Apache-2.0). They are installed by the developer, not shipped. The GitHub Actions used in CI (`actions/*`, MIT) are not distributed. |
@@ -87,10 +88,13 @@ before any push, so they are not in any commit.
 | Item | Result | Source and basis |
 |---|---|---|
 | No analytics or tracking | **PASS** | `grep` for analytics, gtag, tag manager, beacon, cookies and similar finds nothing. No cookies are set. There are no third-party scripts, and no `<script>` loads from another origin. |
-| What is stored locally | **PASS** | `localStorage`, all keys prefixed `leonet-search:`: `pref.*` (brand, theme, engine, openLinksInNewTab, iconService, links), `wallpaper`, `wallpaperRotation`, `lastRotated`, `history`, `historyEnabled`, `visits`, `widgets`, `layoutSnap`, `w.notes.todos`, `w.notes.note`, `w.weather.cache` (forecast plus rounded coordinates), `w.weather.city`. IndexedDB `leonet-search` → `files/wallpaper` (uploaded file). The live key list is shown in Settings → About, and Settings → General → *Reset everything* clears all of it. |
+| What is stored locally | **PASS** | `localStorage`, all keys prefixed `leonet-search:`: `pref.*` (brand, theme, engine, openLinksInNewTab, iconService, links), `wallpaper`, `wallpaperRotation`, `lastRotated`, `history`, `historyEnabled`, `visits`, `widgets`, `layoutSnap`, `w.notes.todos`, `w.notes.note`, `w.weather.cache` (forecast plus rounded coordinates), `w.weather.city`, `w.timer.state`. New prefs: `pref.warmConnections`, `pref.customEngines`, `pref.customBangs`, `pref.frost`, `pref.wallpaperDim`. IndexedDB `leonet-search` → `files/wallpaper` (uploaded file). The live key list is shown in Settings → About, and Settings → General → *Reset everything* clears all of it. |
 | Geolocation only when the weather widget is on | **PASS** | `navigator.geolocation` is called in one place (`src/widgets/weather.js`), only when the widget is mounted on the home screen (not in editor previews) with "Use my location". The widget is **off by default**. Tested: a default page load makes no geolocation request. |
 | Location sent only to Open-Meteo | **PASS** | Coordinates are rounded to 2 decimals (about 1 km) and sent only to `api.open-meteo.com`. A typed city name goes only to `geocoding-api.open-meteo.com`. Requests use `referrerPolicy: 'no-referrer'` and `credentials: 'omit'`. |
 | Other requests disclosed | **PASS** | README → Privacy lists the favicon requests to DuckDuckGo (domains of your quick links, no referrer), search destinations, pasted wallpaper URLs and host logs. |
+| Connection warm-up (preconnect) | **PASS** (disclosed, opt-out) | On by default. When the search box is focused, the browser opens a connection to the chosen engine; when a quick link is hovered or focused, to that site (`src/core/preconnect.js`). No query or page data is sent, but the site sees the visitor's IP and that a connection was opened. Never done for addresses being typed. Disclosed in README → Privacy and next to the toggle in Settings → Search. **Optional:** default it to off if you prefer zero contact before a search. |
+| Settings export / import | **PASS** | Export builds a `.json` file in the browser and downloads it locally; nothing is uploaded. Import accepts only a file with `"app": "leonet-search"`, drops keys with unexpected characters, and only writes this app's own `leonet-search:` keys (`src/settings/backup.js`, tests in `tests/backup.test.mjs`). |
+| Custom engines and bangs | **PASS** | Only `http(s)` URLs containing `%s` are accepted (no `javascript:` URLs). They're stored locally. |
 | README has a Privacy section | **PASS** | See README → Privacy. |
 
 ## 6. Licence files
@@ -119,3 +123,4 @@ before any push, so they are not in any commit.
 3. **Stay non-commercial** while using Open-Meteo's free API, or buy a plan (§3).
 4. Optional: swap `lake-clouds.jpg` for an own-work photo if you want every image to have first-hand provenance (§1, note A).
 5. Optional: look over the photos at full size for people, logos or private property (§1).
+6. Optional: decide whether connection warm-up should default to off (§5).

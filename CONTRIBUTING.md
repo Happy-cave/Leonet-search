@@ -7,6 +7,7 @@ Thanks for helping! A few ground rules keep the project small and pleasant.
 ```bash
 python3 -m http.server 8000      # then open http://localhost:8000
 node --test                      # unit tests (Node 18+)
+node tools/preload.mjs           # after adding/removing a startup import (a test checks this)
 pip install playwright pillow && python -m playwright install chromium
 python tools/screenshots.py      # renders every scene into docs/shots/, fails on console errors
 ```

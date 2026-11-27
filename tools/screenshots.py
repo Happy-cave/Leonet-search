@@ -28,7 +28,13 @@ def serve() -> int:
             pass
 
     handler = functools.partial(Quiet, directory=str(ROOT))
-    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    class Server(http.server.ThreadingHTTPServer):
+        daemon_threads = True
+
+        def handle_error(self, request, client_address):
+            pass  # browsers closing connections mid-response is normal here
+
+    httpd = Server(("127.0.0.1", 0), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd.server_address[1]
 
@@ -69,6 +75,19 @@ SCENES = [
     ("all-widgets", (1440, 900), {**TODOS, "widgets": {"topsites": {"enabled": True}, "calendar": {"size": "m"}}}, None),
     ("weather-city", (1440, 900), {**TODOS, "widgets": {"weather": {"enabled": True, "size": "m", "options": {"source": "city", "city": "London"}}}}, "wait"),
     ("weather-geo", (1440, 900), {**TODOS, "widgets": {"weather": {"enabled": True}}}, "wait"),
+    ("new-widgets", (1440, 900), {**TODOS, "widgets": {"worldclock": {"enabled": True}, "countdown": {"enabled": True, "options": {"title": "Holiday", "date": "2026-12-24"}},
+                                   "timer": {"enabled": True}}}, None),
+    ("new-widgets-m", (1440, 900), {**TODOS, "wallpaper": {"type": "preset", "id": "moonlit-lake"}, "widgets": {
+        "worldclock": {"enabled": True}, "countdown": {"enabled": True, "size": "m", "options": {"title": "Holiday", "date": "2026-12-24"}},
+        "timer": {"enabled": True, "size": "m"}, "notes": {"enabled": False}}}, None),
+    ("search-calc", (1440, 900), {"history": ["12 * 4 apples"]}, "type:12*4+sqrt(16)"),
+    ("search-bang", (1440, 900), {}, "type:react hooks !gh"),
+    ("search-link", (1440, 900), {}, "type:wi"),
+    ("settings-search", (1440, 900), {"pref.customEngines": {"c-kagi": {"name": "Kagi", "url": "https://kagi.com/search?q=%s"}},
+                                      "pref.customBangs": {"r": {"name": "Reddit", "url": "https://www.reddit.com/search/?q=%s"}}}, "settings-search"),
+    ("settings-general", (1440, 900), {}, "settings-general"),
+    ("shortcuts", (1440, 900), {}, "shortcuts"),
+    ("frost-dim", (1440, 900), {**TODOS, "pref.frost": 90, "pref.wallpaperDim": 35}, None),
     ("laptop-1280", (1280, 720), {**TODOS}, None),
     ("mobile-bright", (390, 844), {**TODOS}, None),
     ("mobile-bright-scrolled", (390, 844), {**TODOS}, "scroll"),
@@ -92,13 +111,56 @@ def act(page, action):
         page.click("text=Edit layout")
     elif action and action.startswith("settings"):
         page.click("button[aria-label='Settings']")
-        tab = {"settings-wallpaper": "Wallpaper", "settings-links": "Quick links", "settings-about": "About"}[action]
-        page.click(f".tab:has-text('{tab}')")
+        tab = {"settings-wallpaper": "Wallpaper", "settings-links": "Links", "settings-about": "About",
+               "settings-search": "Search", "settings-general": "General"}[action]
+        page.click(f".tab:text-is('{tab}')")
+    elif action and action.startswith("type:"):
+        page.click(".search-input")
+        page.keyboard.type(action[5:])
+    elif action == "shortcuts":
+        page.keyboard.press("Shift+Slash")
     elif action == "scroll":
         page.mouse.wheel(0, 2000)
     elif action == "wait":
         page.wait_for_timeout(1500)
     page.wait_for_timeout(700)
+
+
+def shoot(browser, port, scene, out):
+    """Render one scene. Returns (errors, notes, timed_out)."""
+    name, (w, hgt), state, action = scene
+    errors, notes = [], []
+    geo = ({"geolocation": {"latitude": 48.8566, "longitude": 2.3522}, "permissions": ["geolocation"]}
+           if name == "weather-geo" else {})
+    ctx = browser.new_context(viewport={"width": w, "height": hgt}, device_scale_factor=1,
+                              is_mobile=w < 600, has_touch=w < 600, **geo)
+    ctx.add_init_script(seed(state))
+    page = ctx.new_page()
+    # Resource 404s are judged by URL below: the favicon service answers
+    # unknown sites with a placeholder + 404, which is expected.
+    page.on("console", lambda m: m.type == "error" and "Failed to load resource" not in m.text
+            and errors.append(f"{name}: {m.text}"))
+    page.on("response", lambda r: r.status >= 400 and (
+        notes.append(f"{name}: {r.status} {r.url}") if "icons.duckduckgo.com" in r.url
+        else errors.append(f"{name}: {r.status} {r.url}")))
+    page.on("pageerror", lambda e: errors.append(f"{name}: {e}"))
+    timed_out = False
+    try:
+        page.goto(f"http://127.0.0.1:{port}/index.html")
+        try:
+            page.wait_for_selector("#corner button", timeout=15000)
+        except Exception:
+            timed_out = True  # usually the single-threaded dev server stalling, not the page
+            raise
+        page.wait_for_load_state("networkidle", timeout=10000)
+        page.wait_for_timeout(600)
+        act(page, action)
+        page.screenshot(path=str(out / f"{name}.png"), full_page=action == "fullpage")
+    except Exception as e:  # keep going so one failing scene doesn't hide the rest
+        errors.append(f"{name}: {type(e).__name__}: {str(e).splitlines()[0]}")
+    finally:
+        ctx.close()
+    return errors, notes, timed_out
 
 
 def main() -> int:
@@ -109,38 +171,17 @@ def main() -> int:
     errors, notes = [], []
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for name, (w, hgt), state, action in SCENES:
-            if only and only not in name:
+        for scene in SCENES:
+            if only and only not in scene[0]:
                 continue
-            geo = {"geolocation": {"latitude": 48.8566, "longitude": 2.3522}, "permissions": ["geolocation"]}                 if name == "weather-geo" else {}
-            ctx = browser.new_context(viewport={"width": w, "height": hgt}, device_scale_factor=1,
-                                      is_mobile=w < 600, has_touch=w < 600, **geo)
-            ctx.add_init_script(seed(state))
-            page = ctx.new_page()
-            # Resource 404s are judged by URL below: the favicon service answers
-            # unknown sites with a placeholder + 404, which is expected.
-            page.on("console", lambda m, n=name: m.type == "error" and "Failed to load resource" not in m.text
-                    and errors.append(f"{n}: {m.text}"))
-            page.on("response", lambda r, n=name: r.status >= 400 and (
-                notes.append(f"{n}: {r.status} {r.url}") if "icons.duckduckgo.com" in r.url
-                else errors.append(f"{n}: {r.status} {r.url}")))
-            page.on("pageerror", lambda e, n=name: errors.append(f"{n}: {e}"))
-            pending = {}
-            page.on("request", lambda r: pending.__setitem__(r.url, 1))
-            page.on("requestfinished", lambda r: pending.pop(r.url, None))
-            page.on("requestfailed", lambda r: pending.pop(r.url, None))
-            try:
-                page.goto(f"http://127.0.0.1:{port}/index.html")
-                page.wait_for_selector("#corner button", timeout=15000)
-                page.wait_for_load_state("networkidle", timeout=10000)
-                page.wait_for_timeout(600)
-                act(page, action)
-                page.screenshot(path=str(out / f"{name}.png"), full_page=action == "fullpage")
-                print("shot", name)
-            except Exception as e:  # keep going so one flaky scene doesn't hide the rest
-                still = [u for u in pending if "duckduckgo" not in u]
-                errors.append(f"{name}: {type(e).__name__}: {str(e).splitlines()[0]} pending={still}")
-            ctx.close()
+            errs, nts, timed_out = shoot(browser, port, scene, out)
+            if timed_out and len(errs) == 1:  # boot timeout with no page errors: try once more
+                print("retry", scene[0])
+                errs, nts, _ = shoot(browser, port, scene, out)
+            errors += errs
+            notes += nts
+            if not errs:
+                print("shot", scene[0])
         browser.close()
     for n in sorted(set(notes)):
         print("note ", n)
