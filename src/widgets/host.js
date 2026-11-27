@@ -3,8 +3,8 @@
 // the nearest screen edge so corner widgets stay in corners on any screen.
 import { h, icon } from '../core/dom.js';
 import { store } from '../core/store.js';
-import { widgets, getWidget } from './registry.js';
-import { widgetState, updateWidget, onWidgetChange, resetLayout, widgetData } from './state.js';
+import { widgetIds, loadWidget } from './registry.js';
+import { widgetState, isEnabled, updateWidget, onWidgetChange, resetLayout, widgetData } from './state.js';
 
 export const GRID = 16;
 const MARGIN = 8;
@@ -38,17 +38,25 @@ export function mountWidgets(layer) {
     card.style.bottom = pos.ay === 'bottom' ? y + 'px' : '';
   };
 
-  const renderOne = (id) => {
-    const def = getWidget(id);
+  const defs = new Map();
+  const version = new Map(); // ignore stale async renders
+  const renderOne = async (id) => {
+    const v = (version.get(id) || 0) + 1;
+    version.set(id, v);
     live.get(id)?.destroy();
     live.get(id)?.card.remove();
     live.delete(id);
-    const st = widgetState(id);
-    if (!st.enabled) return;
+    if (!isEnabled(id)) return;
+    let def;
+    try { def = await loadWidget(id); } catch (e) { console.error(`[widget ${id}] failed to load`, e); return; }
+    if (version.get(id) !== v) return;
+    defs.set(id, def);
+    const st = widgetState(def);
     const w = makeCard(def, st);
     w.card.tabIndex = -1;
+    if (document.body.classList.contains('layout-edit')) w.card.tabIndex = 0;
     // keep registry order in the DOM (matters for the mobile flow layout)
-    const order = widgets.map((x) => x.id);
+    const order = widgetIds;
     const after = [...layer.children].find((c) => order.indexOf(c.dataset.id) > order.indexOf(id));
     layer.insertBefore(w.card, after || null);
     live.set(id, w);
@@ -56,8 +64,8 @@ export function mountWidgets(layer) {
     enableDrag(w.card, id);
   };
 
-  const renderAll = () => widgets.forEach((w) => renderOne(w.id));
-  const replaceAll = () => live.forEach((w, id) => place(w.card, widgetState(id).pos));
+  const renderAll = () => widgetIds.forEach((id) => renderOne(id));
+  const replaceAll = () => live.forEach((w, id) => place(w.card, widgetState(defs.get(id)).pos));
 
   onWidgetChange((id) => (id ? renderOne(id) : renderAll()));
   addEventListener('resize', replaceAll);

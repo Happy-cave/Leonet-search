@@ -1,7 +1,7 @@
 // The widget editor: a glass overlay listing every widget with an on/off
 // switch, a settings cog (size + options) and a live preview.
 import { h, icon } from '../core/dom.js';
-import { widgets } from './registry.js';
+import { loadAllWidgets } from './registry.js';
 import { widgetState, updateWidget, onWidgetChange, resetAllWidgets } from './state.js';
 import { makeCard } from './host.js';
 import { toggle, segmented, optionControl } from '../ui/fields.js';
@@ -29,7 +29,7 @@ function widgetTile(def, onDestroy) {
     const focusables = () => [...tile.querySelectorAll('button, input, select, textarea')];
     const focusedAt = tile.contains(document.activeElement) ? focusables().indexOf(document.activeElement) : -1;
     cleanup();
-    const st = widgetState(def.id);
+    const st = widgetState(def);
     tile.classList.toggle('off', !st.enabled);
     tile.classList.toggle('flipped', showSettings);
     const cog = h('button.icon-btn', {
@@ -64,7 +64,8 @@ function widgetTile(def, onDestroy) {
 
 const optionRow = (label, control) => h('div.field', h('span.field-label', label), control);
 
-export function openWidgetEditor({ onEditLayout, isMobile }) {
+export async function openWidgetEditor({ onEditLayout, isMobile }) {
+  const widgets = await loadAllWidgets();
   const destroyers = [];
   const tiles = widgets.map((def) => widgetTile(def, (fn) => destroyers.push(fn)));
   const byId = new Map(widgets.map((w, i) => [w.id, tiles[i]]));

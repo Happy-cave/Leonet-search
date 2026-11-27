@@ -8,8 +8,6 @@ import { initTheme } from './ui/theme.js';
 import { mountSearch } from './search/searchbar.js';
 import { mountQuickLinks } from './ui/quicklinks.js';
 import { mountWidgets } from './widgets/host.js';
-import { openWidgetEditor } from './widgets/editor.js';
-import { openSettings } from './settings/panel.js';
 
 migrateLegacyKeys();
 
@@ -41,11 +39,35 @@ onWallpaper(renderCredit);
 $('#made-by').replaceChildren('Made by ', h('a', { href: config.madeByUrl, target: '_blank', rel: 'noopener' }, config.madeBy));
 $('#disclaimer').textContent = config.disclaimer;
 
-// Corner buttons
-const editor = () => openWidgetEditor({ onEditLayout: () => widgets.setEditing(true), isMobile: widgets.isMobile });
+// Corner buttons. Settings and the widget editor load on first use so they
+// don't slow down the first paint.
+const editor = async () => {
+  const { openWidgetEditor } = await import('./widgets/editor.js');
+  openWidgetEditor({ onEditLayout: () => widgets.setEditing(true), isMobile: widgets.isMobile });
+};
+const settings = async (opts = {}) => {
+  const { openSettings } = await import('./settings/panel.js');
+  openSettings({ openWidgetEditor: editor, ...opts });
+};
 $('#corner').append(
   h('button.round-btn.glass', { type: 'button', 'aria-label': 'Edit widgets', title: 'Widgets', onclick: editor }, icon('grid', 19)),
-  h('button.round-btn.glass', { type: 'button', 'aria-label': 'Settings', title: 'Settings', onclick: () => openSettings({ openWidgetEditor: editor }) }, icon('cog', 19)),
+  h('button.round-btn.glass', { type: 'button', 'aria-label': 'Settings', title: 'Settings', onclick: () => settings() }, icon('cog', 19)),
 );
+// "?" shows the keyboard shortcuts.
+document.addEventListener('keydown', async (e) => {
+  if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  if (document.body.classList.contains('modal-open') || document.body.classList.contains('layout-edit')) return;
+  e.preventDefault();
+  (await import('./ui/shortcuts.js')).openShortcuts();
+});
+
+// Warm the lazy modules once the page is idle.
+// A failed warm-up is harmless: the buttons simply load them again when clicked.
+(window.requestIdleCallback || setTimeout)(() => {
+  import('./settings/panel.js').catch(() => {});
+  import('./widgets/editor.js').catch(() => {});
+}, { timeout: 4000 });
 
 document.documentElement.classList.add('ready');
+performance.mark('leonet:ready'); // search box is usable — see README → Performance

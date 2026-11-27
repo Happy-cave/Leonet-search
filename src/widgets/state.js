@@ -1,13 +1,18 @@
 // Persisted widget state (enabled, size, options, position) merged over defaults.
 import { store } from '../core/store.js';
-import { widgets, getWidget } from './registry.js';
+import { widgetIds, DEFAULT_ON } from './registry.js';
 
 const KEY = 'widgets';
 const subs = new Set();
 
-export function widgetState(id) {
-  const def = getWidget(id);
-  const saved = store.get(KEY, {})[id] || {};
+/** Cheap check that doesn't need the widget's code. */
+export function isEnabled(id) {
+  return store.get(KEY, {})[id]?.enabled ?? DEFAULT_ON.has(id);
+}
+
+/** Full state; needs the loaded definition. */
+export function widgetState(def) {
+  const saved = store.get(KEY, {})[def.id] || {};
   const d = def.defaults;
   return {
     enabled: saved.enabled ?? d.enabled,
@@ -35,7 +40,7 @@ export function resetLayout() {
 
 export function resetAllWidgets() {
   store.set(KEY, {});
-  widgets.forEach((w) => store.remove('w.' + w.id + '.cache'));
+  widgetIds.forEach((id) => store.remove('w.' + id + '.cache'));
   subs.forEach((fn) => fn(null));
 }
 

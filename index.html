@@ -8,7 +8,60 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Leonet Search</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="assets/wallpapers/lake-clouds.jpg">
+  <script>
+    // Start the visitor's wallpaper first, then the startup modules, so the
+    // photo isn't stuck behind 30 module requests on the 6 connections a
+    // browser opens per site. The module list is generated: node tools/preload.mjs
+    (function () {
+      var id = 'lake-clouds';
+      try {
+        var rot = JSON.parse(localStorage.getItem('leonet-search:wallpaperRotation') || '"off"');
+        var w = JSON.parse(localStorage.getItem('leonet-search:wallpaper') || 'null');
+        if (rot !== 'off') id = null;
+        else if (w) id = w.type === 'preset' && /^[a-z-]+$/.test(w.id) && !/^(anim|video)-/.test(w.id) ? w.id : null;
+      } catch (e) {}
+      function add(rel, href, as) {
+        var l = document.createElement('link');
+        l.rel = rel; l.href = href;
+        // Images are low priority by default and Chrome holds them back while
+        // scripts load, so ask for the wallpaper at high priority explicitly.
+        if (as) { l.as = as; l.fetchPriority = 'high'; }
+        document.head.appendChild(l);
+      }
+      if (id) add('preload', 'assets/wallpapers/' + id + '.jpg', 'image');
+      // modulepreload:start
+      var mods = [
+        'src/config.js',
+        'src/core/dom.js',
+        'src/core/idb.js',
+        'src/core/preconnect.js',
+        'src/core/settings.js',
+        'src/core/store.js',
+        'src/search/calc.js',
+        'src/search/history.js',
+        'src/search/query.js',
+        'src/search/searchbar.js',
+        'src/ui/favicon.js',
+        'src/ui/quicklinks.js',
+        'src/ui/theme.js',
+        'src/wallpapers/animated/canvas.js',
+        'src/wallpapers/animated/clouds.js',
+        'src/wallpapers/animated/rain.js',
+        'src/wallpapers/animated/stars.js',
+        'src/wallpapers/motion.js',
+        'src/wallpapers/presets.js',
+        'src/wallpapers/wallpaper.js',
+        'src/widgets/calendar.js',
+        'src/widgets/clock.js',
+        'src/widgets/host.js',
+        'src/widgets/notes.js',
+        'src/widgets/registry.js',
+        'src/widgets/state.js',
+      ];
+      // modulepreload:end
+      mods.forEach(function (m) { add('modulepreload', m); });
+    })();
+  </script>
   <link rel="stylesheet" href="src/styles/tokens.css">
   <link rel="stylesheet" href="src/styles/base.css">
   <link rel="stylesheet" href="src/styles/glass.css">
