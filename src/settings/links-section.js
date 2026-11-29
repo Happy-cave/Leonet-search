@@ -3,15 +3,8 @@ import { h, icon } from '../core/dom.js';
 import { prefs } from '../core/settings.js';
 import { siteIcon } from '../ui/favicon.js';
 
-export function normaliseUrl(v) {
-  v = v.trim();
-  if (!v) return '';
-  if (!/^[a-z][\w+.-]*:/i.test(v)) v = 'https://' + v;
-  try {
-    const u = new URL(v);
-    return /^https?:$/.test(u.protocol) ? u.href.replace(/\/$/, '') : '';
-  } catch { return ''; }
-}
+export { normaliseUrl } from '../core/url.js';
+import { normaliseUrl } from '../core/url.js';
 
 export function linksSection() {
   const list = h('ol.link-list');

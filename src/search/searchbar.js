@@ -3,13 +3,14 @@
 import { h, icon } from '../core/dom.js';
 import { prefs, engine, allEngines, allBangs, linkTarget } from '../core/settings.js';
 import { preconnect } from '../core/preconnect.js';
-import { recordVisit } from '../ui/quicklinks.js';
+import { recordVisit, pinSite, isPinned } from '../ui/quicklinks.js';
+import { normaliseUrl, nameFromUrl } from '../core/url.js';
 import { hostOf } from '../ui/favicon.js';
 import { history } from './history.js';
-import { resolve, parseBang } from './query.js';
+import { resolve, parseBang, asUrl } from './query.js';
 import { calc } from './calc.js';
 
-const ICON = { history: 'history', bang: 'arrow', go: 'arrow', link: 'link', calc: 'equals' };
+const ICON = { history: 'history', bang: 'arrow', go: 'arrow', link: 'link', calc: 'equals', pin: 'pin' };
 
 /** Quick links whose name or domain starts with what you typed. */
 function linkMatches(q) {
@@ -78,6 +79,8 @@ export function mountSearch(root) {
       preconnect(bangs[bang.bang].url);
     }
     out.push(...linkMatches(t).map((l) => ({ kind: 'link', value: l.url, label: l.name, hint: hostOf(l.url), link: l })));
+    const typed = asUrl(t) && normaliseUrl(asUrl(t));
+    if (typed && !isPinned(typed)) out.push({ kind: 'pin', value: typed, label: `Pin ${hostOf(typed) || typed} to quick links` });
     out.push(...history.match(t, math ? 4 : 6).map((x) => ({ kind: 'history', value: x, label: x })));
     return out;
   };
@@ -116,6 +119,12 @@ export function mountSearch(root) {
       return;
     }
     if (it.kind === 'link') { recordVisit(it.link.url); open(it.link.url, newTab); return; }
+    if (it.kind === 'pin') {
+      const hint = list.children[i]?.querySelector('.sg-hint');
+      if (pinSite(it.value)) { input.value = ''; render(); input.placeholder = `Pinned ${nameFromUrl(it.value)}`; setTimeout(() => { input.placeholder = 'Search or type a URL'; }, 2500); }
+      else if (hint) hint.textContent = 'Already pinned';
+      return;
+    }
     input.value = it.value;
     if (it.kind === 'bang') { input.focus(); render(); return; }
     submit(newTab);
