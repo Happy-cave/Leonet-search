@@ -140,3 +140,8 @@ kbd {
   .kbd-list { grid-template-columns: 1fr; gap: 4px; }
   .kbd-list dd { margin-bottom: 8px; }
 }
+
+/* home page help */
+.homepage-help .modal-panel { width: min(560px, 100%); }
+.steps { margin: 16px 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; }
+.homepage-help .field-hint { margin-bottom: 10px; }

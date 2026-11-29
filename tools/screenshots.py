@@ -40,6 +40,7 @@ def serve() -> int:
 
 
 def seed(state: dict) -> str:
+    state = {"homeTipDismissed": True, **state}  # most scenes shouldn't show the one-time tip
     items = {PREFIX + k: json.dumps(v) for k, v in state.items()}
     return f"""
       if (!sessionStorage.getItem('seeded')) {{
@@ -88,6 +89,12 @@ SCENES = [
     ("settings-general", (1440, 900), {}, "settings-general"),
     ("shortcuts", (1440, 900), {}, "shortcuts"),
     ("frost-dim", (1440, 900), {**TODOS, "pref.frost": 90, "pref.wallpaperDim": 35}, None),
+    ("home-tip", (1440, 900), {**TODOS, "homeTipDismissed": False}, None),
+    ("homepage-help", (1440, 900), {**TODOS, "homeTipDismissed": False}, "homepage-help"),
+    ("pin-form", (1440, 900), {**TODOS}, "pin-form"),
+    ("pin-menu", (1440, 900), {**TODOS}, "pin-menu"),
+    ("pin-suggest", (1440, 900), {}, "type:example.org"),
+    ("mobile-home-tip", (390, 844), {**TODOS, "homeTipDismissed": False}, None),
     ("laptop-1280", (1280, 720), {**TODOS}, None),
     ("mobile-bright", (390, 844), {**TODOS}, None),
     ("mobile-bright-scrolled", (390, 844), {**TODOS}, "scroll"),
@@ -119,6 +126,13 @@ def act(page, action):
         page.keyboard.type(action[5:])
     elif action == "shortcuts":
         page.keyboard.press("Shift+Slash")
+    elif action == "homepage-help":
+        page.click("text=Show me")
+    elif action == "pin-form":
+        page.click(".ql-add")
+        page.keyboard.type("example.org")
+    elif action == "pin-menu":
+        page.click(".quicklinks .ql >> nth=2", button="right")
     elif action == "scroll":
         page.mouse.wheel(0, 2000)
     elif action == "wait":

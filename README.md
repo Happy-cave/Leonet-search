@@ -45,7 +45,11 @@ No build step, no dependencies, no tracking — just open `index.html`.
   - Modules load in parallel, and Settings and the widget editor load only when opened.
   - Widgets load only when they're switched on.
   - The connection to your search engine opens while you type (you can turn this off). See [Performance](#performance).
-- **Quick links** in one glass box. Site icons load in your browser and fall back to a letter tile. Edit, reorder and add links in Settings.
+- **Quick links** in one glass box. Site icons load in your browser and fall back to a letter tile.
+  - **Pin a site** with the **+** tile, by typing its address in the search box and choosing *Pin*, or by dropping a link from another tab or your bookmarks bar onto the box.
+  - **Right-click** a link (long-press on phones) to open it in a new tab, edit it, move it or unpin it. Unpinning can be undone.
+  - **Drag** links to reorder them. Settings → Links shows the full list.
+- **Getting back home.** Click the name to reset the page. Because Leonet is a web page, the one-click way back from any site is your browser's Home button: the page offers once to show you how to set that up, with steps for your browser, and the option is also in Settings → General.
 - **Wallpapers:**
   - 10 CC0 photos, each credited in the UI.
   - A looping video.

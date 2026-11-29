@@ -1,7 +1,7 @@
 // Leonet Search — entry point. Wires the independent modules together.
 import { config } from './config.js';
 import { h, icon, $ } from './core/dom.js';
-import { migrateLegacyKeys } from './core/store.js';
+import { migrateLegacyKeys, store } from './core/store.js';
 import { prefs } from './core/settings.js';
 import { initWallpaper, onWallpaper, currentInfo } from './wallpapers/wallpaper.js';
 import { initTheme } from './ui/theme.js';
@@ -24,6 +24,19 @@ const renderBrand = () => {
 };
 renderBrand();
 prefs.on('brand', renderBrand);
+
+// Clicking the name is "home": clear the search, close menus, back to the top.
+brandEl.addEventListener('click', (e) => {
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return; // let new-tab clicks through
+  e.preventDefault();
+  const input = $('.search-input');
+  input.value = '';
+  input.dispatchEvent(new Event('input'));
+  input.blur();
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  scrollTo({ top: 0, behavior: 'smooth' });
+  history.replaceState(null, '', location.pathname);
+});
 
 mountSearch($('#search'));
 mountQuickLinks($('#links'));
@@ -53,6 +66,17 @@ $('#corner').append(
   h('button.round-btn.glass', { type: 'button', 'aria-label': 'Edit widgets', title: 'Widgets', onclick: editor }, icon('grid', 19)),
   h('button.round-btn.glass', { type: 'button', 'aria-label': 'Settings', title: 'Settings', onclick: () => settings() }, icon('cog', 19)),
 );
+// One-time tip: the way back here from anywhere is the browser's Home button.
+const homeHelp = async () => (await import('./ui/homepage.js')).openHomepageHelp();
+if (!store.get('homeTipDismissed', false)) {
+  const dismiss = () => { store.set('homeTipDismissed', true); tip.remove(); };
+  const tip = h('div.home-tip.glass', { role: 'note' },
+    h('span', 'Make this your home page to get back here in one click.'),
+    h('button.tip-btn', { type: 'button', onclick: () => { dismiss(); homeHelp(); } }, 'Show me'),
+    h('button.tip-close', { type: 'button', 'aria-label': 'Dismiss tip', onclick: dismiss }, icon('close', 14)));
+  document.body.append(tip);
+}
+
 // "?" shows the keyboard shortcuts.
 document.addEventListener('keydown', async (e) => {
   if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;

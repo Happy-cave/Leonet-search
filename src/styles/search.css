@@ -86,7 +86,7 @@
   border-radius: 22px;
 }
 .ql {
-  width: 80px;
+  width: 78px;
   display: flex; flex-direction: column; align-items: center; gap: 7px;
   padding: 10px 4px 8px;
   border-radius: 14px;
@@ -129,3 +129,47 @@
 .suggest .sg-calc .sg-label { font-weight: 600; font-variant-numeric: tabular-nums; }
 .suggest .sg-go .sg-label, .suggest .sg-link .sg-label { font-weight: 500; }
 .suggest .sg-hint { white-space: nowrap; }
+
+/* ---------- pinning ---------- */
+.ql-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+.ql-add { width: 52px; justify-content: center; border: 0; background: transparent; cursor: pointer; font: inherit; color: inherit; }
+.ql-add .ql-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tile-add { width: 36px; height: 36px; border-radius: 11px; background: var(--field-bg); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--field-border); }
+.ql-add:hover .tile-add { color: var(--text); background: var(--glass-bg-hover); }
+.ql.dragging { opacity: .4; }
+.quicklinks.drop-target { box-shadow: 0 0 0 2px var(--text-3), 0 12px 32px -14px var(--glass-shadow); }
+.ql-menu { position: absolute; z-index: 12; min-width: 180px; right: auto; }
+.ql-menu li { justify-content: flex-start; gap: 10px; }
+.ql-form {
+  position: absolute; z-index: 12; top: calc(100% + 8px);
+  width: min(320px, calc(100vw - 32px));
+  display: grid; gap: 8px; padding: 14px; border-radius: 18px;
+}
+.ql-form-title { font-size: 14px; font-weight: 600; }
+.ql-form .btn-row { justify-content: flex-end; margin: 2px 0 0; }
+.ql-toast {
+  position: absolute; z-index: 12; top: calc(100% + 8px);
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 6px 6px 14px; border-radius: 14px; font-size: 13.5px;
+}
+.ql-toast .btn { height: 30px; }
+
+/* ---------- home ---------- */
+.brand a { color: inherit; text-decoration: none; border-radius: 10px; }
+.brand a:hover { opacity: .9; }
+.home-tip {
+  position: fixed; z-index: 5; top: 14px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 6px 6px 6px 14px; border-radius: 999px;
+  font-size: 13px; color: var(--text);
+}
+.tip-btn { border: 0; border-radius: 999px; padding: 5px 12px; background: var(--accent); color: var(--on-accent); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.tip-close { border: 0; background: transparent; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; color: var(--text-2); }
+.tip-close:hover { background: var(--field-bg); color: var(--text); }
+body.modal-open .home-tip, body.layout-edit .home-tip { display: none; }
+@media (max-width: 760px) {
+  .home-tip { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; max-width: none; border-radius: 18px; font-size: 12.5px; }
+  .home-tip span { flex: 1; }
+  .ql-add { width: 72px; }
+}
